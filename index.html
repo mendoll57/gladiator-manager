@@ -84,7 +84,7 @@ function oops(e,at){const m=document.getElementById('err');if(!m)return;m.hidden
 addEventListener('error',e=>{if(e.error||e.message)oops(e.error||e.message,e.lineno+':'+e.colno)});addEventListener('unhandledrejection',e=>{oops(e.reason);e.preventDefault()});
 </script>
 <script>
-{
+(function(){
 /* polyfill Safari lama */
 if(!Array.prototype.at)Array.prototype.at=function(n){return this[n<0?this.length+n:n]};
 if(!Object.fromEntries)Object.fromEntries=function(es){const o={};for(const e of es)o[e[0]]=e[1];return o};
@@ -1172,5 +1172,5 @@ let rw=innerWidth;addEventListener('resize',()=>{if(open_)size();else if(innerWi
 requestAnimationFrame(loop);
 
 
-}
+})();
 </script></body></html>
