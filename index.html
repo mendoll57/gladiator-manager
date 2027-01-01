@@ -77,14 +77,17 @@ dialog{border:0;padding:0;border-radius:6px;width:min(720px,calc(100% - 24px));m
 <div class="pan" id="vote" hidden><h2>Nyawanya di tangan lo</h2><p id="voteT"></p><div class="x"><button class="lite" id="live">Ampuni</button><button class="kill" id="die">Habisi</button></div></div>
 <div class="pan" id="fin" hidden><h2 id="finH"></h2><p id="finT"></p><div class="x"><button class="go" id="back">Balik ke ludus</button></div></div></div>
 <div id="ctl"><select id="tac" aria-label="Taktik"><option value="seimbang">Seimbang</option><option value="agresif">Agresif</option><option value="bertahan">Bertahan</option></select><button id="pz">Jeda</button><button data-s="1" aria-pressed="true">1x</button><button data-s="2">2x</button><button id="skip">Lewati</button><button id="bl"></button><button id="snd"></button></div></section>
-<div id="err" role="alert" hidden><b>Ada yang error di game.</b> Progres lo tetap tersimpan. Kirim tulisan ini biar bisa diperbaiki:<code></code><button onclick="location.reload()">Muat ulang</button> <button onclick="this.parentNode.hidden=true">Lanjut main</button></div>
+<div id="err" role="alert" hidden><b>Ada yang error di game.</b> Kalau ini pratinjau file di chat, buka gamenya lewat link atau kartu Gladiator manager. Kalau bukan, kirim tulisan ini:<code></code><button onclick="location.reload()">Muat ulang</button> <button onclick="this.parentNode.hidden=true">Lanjut main</button></div>
 <div id="msg" role="status" style="opacity:0"></div>
 <script>
 function oops(e,at){const m=document.getElementById('err');if(!m)return;m.hidden=false;m.querySelector('code').textContent=String((e?.message?e.message+'\n':'')+(e?.stack||e)).slice(0,500)+(at?' @'+at:'');console.warn('ludus',e)}
+function cekAwal(){if(window.ludusOk)return;const k=document.getElementById('kode'),t=k?k.textContent:'';let p='';try{new Function(t);p='kode terbaca'}catch(e){p=String(e)}const c=document.querySelector('#err code');if(c&&c.textContent.includes('@awal'))return;oops('Gagal mulai. '+p+'. Panjang '+t.length+(t.includes('UTU'+'H')?', utuh':', TERPOTONG')+'. '+location.protocol+' '+navigator.userAgent)}
+addEventListener('load',()=>setTimeout(cekAwal,300));setTimeout(cekAwal,4000);
 addEventListener('error',e=>{if(e.error||e.message)oops(e.error||e.message,e.lineno+':'+e.colno)});addEventListener('unhandledrejection',e=>{oops(e.reason);e.preventDefault()});
 </script>
-<script>
-(function(){
+<script id="kode">
+/* Jangan bungkus kode game dengan blok {} atau try{}: Safari kehilangan const/let di blok besar. Pakai fungsi. */
+function ludus(){
 /* polyfill Safari lama */
 if(!Array.prototype.at)Array.prototype.at=function(n){return this[n<0?this.length+n:n]};
 if(!Object.fromEntries)Object.fromEntries=function(es){const o={};for(const e of es)o[e[0]]=e[1];return o};
@@ -1172,5 +1175,8 @@ let rw=innerWidth;addEventListener('resize',()=>{if(open_)size();else if(innerWi
 requestAnimationFrame(loop);
 
 
-})();
+window.ludusOk=1;
+}
+try{ludus()}catch(e){oops(e,'awal')}
+/*UTUH*/
 </script></body></html>
