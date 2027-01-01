@@ -1,5 +1,13 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2a0f14">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ludus Garuda">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
 <title>Gladiator manager</title>
 <meta name="claude:search" content="Game manajemen gladiator Romawi kuno dalam bahasa Indonesia. Pemain memimpin ludus: jual beli petarung, senjata, dan hewan di pasar, mendidik murid di akademi, menempa rare item, lalu menonton duel otomatis dengan efek skill, darah, dan suara. Ada duel regu, ludus saingan yang menyabotase dan membajak, turnamen Colosseum, persahabatan dan dendam antar petarung, ekspedisi, perampokan, arena gelap, serta cerita bercabang dengan lima akhir. Naik dari lanista sampai kaisar dan menantang para dewa. Mirip football manager bertema arena.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Alegreya+Sans:wght@400;500;700;800&display=swap">
@@ -17,7 +25,7 @@ button{cursor:pointer;background:var(--ink);color:#fff}button:hover{filter:brigh
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff}
+#top{position:sticky;top:0;padding-top:env(safe-area-inset-top);z-index:5;background:var(--ink);color:#fff}
 #bar{display:flex;gap:6px 26px;align-items:center;flex-wrap:wrap;padding:10px max(4vw,16px)}#bar h1{font-size:22px;font-weight:800;margin-right:auto}#bar span{font-weight:500;font-size:15px}#bar b{font-size:19px;font-variant-numeric:tabular-nums;margin-left:4px}#bar b.neg{color:#ff8a76}
 #nav{display:flex;overflow-x:auto;background:var(--red);padding:0 max(4vw - 14px,2px);scrollbar-width:none}#nav button{flex:none;background:none;border-radius:0;padding:10px 15px;border-bottom:5px solid transparent}#nav [aria-current=page]{border-color:var(--gold);background:#9a2723}
 #err{position:fixed;left:16px;right:16px;bottom:16px;max-width:560px;margin:auto;z-index:60;background:#fff;color:#2a0f14;padding:16px;border-radius:4px;box-shadow:0 8px 30px #0008}#err[hidden]{display:none}#err code{display:block;margin:10px 0;font-size:12px;max-height:120px;overflow:auto;overflow-wrap:anywhere}
@@ -77,17 +85,14 @@ dialog{border:0;padding:0;border-radius:6px;width:min(720px,calc(100% - 24px));m
 <div class="pan" id="vote" hidden><h2>Nyawanya di tangan lo</h2><p id="voteT"></p><div class="x"><button class="lite" id="live">Ampuni</button><button class="kill" id="die">Habisi</button></div></div>
 <div class="pan" id="fin" hidden><h2 id="finH"></h2><p id="finT"></p><div class="x"><button class="go" id="back">Balik ke ludus</button></div></div></div>
 <div id="ctl"><select id="tac" aria-label="Taktik"><option value="seimbang">Seimbang</option><option value="agresif">Agresif</option><option value="bertahan">Bertahan</option></select><button id="pz">Jeda</button><button data-s="1" aria-pressed="true">1x</button><button data-s="2">2x</button><button id="skip">Lewati</button><button id="bl"></button><button id="snd"></button></div></section>
-<div id="err" role="alert" hidden><b>Ada yang error di game.</b> Kalau ini pratinjau file di chat, buka gamenya lewat link atau kartu Gladiator manager. Kalau bukan, kirim tulisan ini:<code></code><button onclick="location.reload()">Muat ulang</button> <button onclick="this.parentNode.hidden=true">Lanjut main</button></div>
+<div id="err" role="alert" hidden><b>Ada yang error di game.</b> Progres lo tetap tersimpan. Kirim tulisan ini biar bisa diperbaiki:<code></code><button onclick="location.reload()">Muat ulang</button> <button onclick="this.parentNode.hidden=true">Lanjut main</button></div>
 <div id="msg" role="status" style="opacity:0"></div>
 <script>
 function oops(e,at){const m=document.getElementById('err');if(!m)return;m.hidden=false;m.querySelector('code').textContent=String((e?.message?e.message+'\n':'')+(e?.stack||e)).slice(0,500)+(at?' @'+at:'');console.warn('ludus',e)}
-function cekAwal(){if(window.ludusOk)return;const k=document.getElementById('kode'),t=k?k.textContent:'';let p='';try{new Function(t);p='kode terbaca'}catch(e){p=String(e)}const c=document.querySelector('#err code');if(c&&c.textContent.includes('@awal'))return;oops('Gagal mulai. '+p+'. Panjang '+t.length+(t.includes('UTU'+'H')?', utuh':', TERPOTONG')+'. '+location.protocol+' '+navigator.userAgent)}
-addEventListener('load',()=>setTimeout(cekAwal,300));setTimeout(cekAwal,4000);
 addEventListener('error',e=>{if(e.error||e.message)oops(e.error||e.message,e.lineno+':'+e.colno)});addEventListener('unhandledrejection',e=>{oops(e.reason);e.preventDefault()});
 </script>
-<script id="kode">
-/* Jangan bungkus kode game dengan blok {} atau try{}: Safari kehilangan const/let di blok besar. Pakai fungsi. */
-function ludus(){
+<script>
+(function(){
 /* polyfill Safari lama */
 if(!Array.prototype.at)Array.prototype.at=function(n){return this[n<0?this.length+n:n]};
 if(!Object.fromEntries)Object.fromEntries=function(es){const o={};for(const e of es)o[e[0]]=e[1];return o};
@@ -697,7 +702,8 @@ function draw(){if(!W_)return;g=cv.getContext('2d');const d=cv.width/W_;g.setTra
  // nama skill
  if(at_?.i&&(at_.ph=='cast'||at_.t<.3)){const u=at_.ph=='cast'?Math.min(1,at_.c*6):1-at_.t/.3,y=H_-(W_<600?84:80);g.save();g.globalAlpha=u;g.font=`800 ${W_<600?27:44}px Cinzel,Georgia,serif`;g.textAlign='center';g.lineWidth=7;g.lineJoin='round';g.strokeStyle='rgba(20,8,14,.85)';const s=a.f.acts[at_.i][0];g.strokeText(s,W_/2,y);g.fillStyle='#fff';g.fillText(s,W_/2,y);g.restore()}}
 function size(){const r=cv.getBoundingClientRect(),d=Math.min(Q,devicePixelRatio||1);W_=Math.max(240,r.width||innerWidth||0);H_=Math.max(260,r.height||0);cv.width=Math.round(W_*d);cv.height=Math.round(H_*d);GY=H_-(W_<600?92:88);S=Math.min((GY-(W_<600?104:122))/236,W_/((W_<600?380:560)+(big-1)*(W_<600?120:110)))*[1,1,.96,.92][big];(opt.bg?mkScene.bind(null,opt.bg):makeBg)(W_,H_,GY-20);draw()}
-let last=0;function loop(n){requestAnimationFrame(loop);const d=Math.min(.05,(n-last)/1000||0);last=n;if(open_&&run&&L)try{let q=d*spd;if(slow>0){slow-=d;q*=slowV}for(let r=q;r>0;r-=1/90)upd(Math.min(r,1/90));draw();if(++seen>20){avg=avg*.95+d*.05;if(avg>.026&&Q>.8){Q=Q>1.2?1.15:.8;avg=seen=0;size()}}}catch(e){if(!loop.e){loop.e=1;oops(e)}}}
+let last=0;function loop(n){requestAnimationFrame(loop);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});const d=Math.min(.05,(n-last)/1000||0);last=n;if(open_&&run&&L)try{let q=d*spd;if(slow>0){slow-=d;q*=slowV}for(let r=q;r>0;r-=1/90)upd(Math.min(r,1/90));draw();if(++seen>20){avg=avg*.95+d*.05;if(avg>.026&&Q>.8){Q=Q>1.2?1.15:.8;avg=seen=0;size()}}}catch(e){if(!loop.e){loop.e=1;oops(e)}}}
 
 
 /* ================= DATA GAME ================= */
@@ -1173,10 +1179,8 @@ try{const s=localStorage.getItem('ludus1');if(s)G=JSON.parse(s)}catch{}if(!G)fre
 render();if(!G.in)intro();cloud();
 let rw=innerWidth;addEventListener('resize',()=>{if(open_)size();else if(innerWidth!=rw){rw=innerWidth;paint()}});
 requestAnimationFrame(loop);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 
-window.ludusOk=1;
-}
-try{ludus()}catch(e){oops(e,'awal')}
-/*UTUH*/
+})();
 </script></body></html>
